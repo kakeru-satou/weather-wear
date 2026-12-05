@@ -1,14 +1,18 @@
-import "dotenv/config";
 import { serve } from "@hono/node-server";
+import { sql } from "drizzle-orm";
 import { createApp } from "./app.js";
+import { env } from "./config/env.js";
+import { db } from "./db/db.js";
 
 const app = createApp();
-const envPort = process.env.PORT;
-const port = Number(envPort ?? "4000");
 const hostname = "127.0.0.1";
+const port = env.PORT;
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  console.error(`環境変数のPORTが不正な値(${envPort})です`);
+try {
+  await db.execute(sql`SELECT 1`);
+} catch (error) {
+  console.error("DBとの接続に失敗しました", error);
+
   process.exit(1);
 }
 

@@ -7,10 +7,12 @@ import type { InferResponseType } from "hono";
 import { client } from "./client";
 
 type Health = InferResponseType<typeof client.api.health.$get, 200>;
+type Samples = InferResponseType<typeof client.api.samples.$get, 200>;
 
 function App() {
   const [count, setCount] = useState(0);
   const [health, setHealth] = useState<Health>();
+  const [samples, setSamples] = useState<Samples>();
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -30,7 +32,24 @@ function App() {
       }
     };
 
+    const fetchSamples = async () => {
+      try {
+        const res = await client.api.samples.$get();
+
+        if (res.ok) {
+          const data = await res.json();
+
+          setSamples(data);
+        } else {
+          setError(`取得できませんでした（${res.status}）`);
+        }
+      } catch {
+        setError("取得できませんでした");
+      }
+    };
+
     void fetchHealth();
+    void fetchSamples();
   }, []);
 
   return (
@@ -47,6 +66,15 @@ function App() {
             Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
           </p>
           <p>{error ? error : health ? `API: ${health.status}` : "読み込み中…"}</p>
+          <ul>
+            {error
+              ? error
+              : samples
+                ? samples.samples.length === 0
+                  ? "データがありません"
+                  : samples.samples.map((sample) => <li key={sample.id}>{sample.message}</li>)
+                : "読み込み中…"}
+          </ul>
         </div>
         <button type="button" className="counter" onClick={() => setCount((count) => count + 1)}>
           Count is {count}
