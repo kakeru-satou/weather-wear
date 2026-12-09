@@ -1,15 +1,15 @@
 import { defineConfig } from "drizzle-kit";
-import { env } from "./src/config/env.js";
+import { migrationEnv } from "./src/config/migration-env.js";
 
 export default defineConfig({
   out: "./drizzle",
   schema: "./src/db/schema.ts",
   dialect: "mysql",
   dbCredentials: {
-    host: env.DB_HOST,
-    port: env.DB_PORT,
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
-    database: env.DB_NAME,
+    host: migrationEnv.DB_HOST,
+    port: migrationEnv.DB_PORT,
+    user: migrationEnv.DB_MIGRATE_USER,
+    password: migrationEnv.DB_MIGRATE_PASSWORD,
+    database: migrationEnv.DB_NAME,
   },
 });

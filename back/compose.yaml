@@ -4,11 +4,14 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_MIGRATE_USER: ${DB_MIGRATE_USER}
+      DB_MIGRATE_PASSWORD: ${DB_MIGRATE_PASSWORD}
     volumes:
       - "db_data:/var/lib/mysql"
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "${DB_HOST}:${DB_PORT}:3306"
+      - "127.0.0.1:${DB_PORT}:3306"
 volumes:
   db_data:

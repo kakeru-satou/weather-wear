@@ -1,21 +1,14 @@
 import "dotenv/config";
 import { z } from "zod";
+import { dbEnvSchema } from "./db-env-schema.js";
 
-const envSchema = z.object({
+const envSchema = dbEnvSchema.extend({
   PORT: z.coerce
     .number()
     .int()
     .min(1, "PORTは1以上で設定してください")
     .max(65535, "PORTは65535以下で設定してください")
     .default(4000),
-  DB_HOST: z.string().min(1, "DB_HOSTは1文字以上入力してください"),
-  DB_PORT: z.coerce
-    .number()
-    .int()
-    .min(1, "DB_PORTは1以上で設定してください")
-    .max(65535, "DB_PORTは65535以下で設定してください")
-    .default(3306),
-  DB_NAME: z.string().min(1, "DB_NAMEは1文字以上入力してください"),
   DB_USER: z.string().min(1, "DB_USERは1文字以上入力してください"),
   DB_PASSWORD: z.string().min(1, "DB_PASSWORDは1文字以上入力してください"),
 });
